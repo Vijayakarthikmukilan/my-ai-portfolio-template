@@ -123,10 +123,10 @@ def get_secret_key() -> str | None:
     """Read the Groq key from Streamlit secrets first, then .env/environment."""
     secret = None
     try:
-        secret = st.secrets.get("GROQ_API_KEY")
+        secret = st.secrets.get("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")
     except Exception:
         secret = None
-    return secret or os.getenv("GROQ_API_KEY")
+    return secret or os.getenv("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")
 
 
 def validate_and_clean_dataframe(data: pd.DataFrame) -> pd.DataFrame:

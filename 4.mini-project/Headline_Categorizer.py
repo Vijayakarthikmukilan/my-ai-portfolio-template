@@ -1,6 +1,6 @@
 """
 News Headline Categorizer & Daily Brief
-Run locally: streamlit run app.py
+Run locally: streamlit run Headline_Categorizer.py
 
 Required Streamlit Secret:
 GROQ_API_KEY = "your-new-groq-api-key"
@@ -24,6 +24,7 @@ CATEGORIES = [
 DEFAULT_MODEL = "openai/gpt-oss-20b"
 BATCH_SIZE = 10
 MAX_RETRIES = 3
+MAX_BRIEF_ROWS = 60  # keeps the daily-brief request within model limits
 
 SYSTEM_PROMPT = """
 You are a careful, neutral news-desk assistant.
@@ -136,10 +137,12 @@ def validate_and_clean_dataframe(data: pd.DataFrame) -> pd.DataFrame:
     if cleaned.empty:
         raise ValueError("No usable headlines were found in the CSV.")
 
-    cleaned = cleaned.drop_duplicates(subset=["headline"], keep="first")
-    cleaned = cleaned.drop_duplicates(subset=["headline_id"], keep="first")
+    # Check IDs BEFORE de-duplicating so blank IDs are never silently dropped.
     if (cleaned["headline_id"] == "").any():
         raise ValueError("Every row must have a non-empty headline_id.")
+
+    cleaned = cleaned.drop_duplicates(subset=["headline"], keep="first")
+    cleaned = cleaned.drop_duplicates(subset=["headline_id"], keep="first")
     return cleaned.reset_index(drop=True)
 
 
@@ -157,9 +160,9 @@ def groq_json(
     client: Groq,
     prompt: str,
     schema: dict[str, Any],
-    max_completion_tokens: int = 2048,
+    max_completion_tokens: int = 4096,
 ) -> dict[str, Any]:
-    """Call Groq and retry temporary network, rate-limit, and server errors."""
+    """Call Groq and retry temporary network, rate-limit, server and bad-JSON errors."""
     for attempt in range(MAX_RETRIES + 1):
         try:
             response = client.chat.completions.create(
@@ -186,6 +189,7 @@ def groq_json(
             message = str(exc).lower()
             transient = (
                 isinstance(exc, (APIConnectionError, APITimeoutError))
+                or isinstance(exc, json.JSONDecodeError)  # truncated/bad JSON
                 or status in (408, 409, 429)
                 or (status is not None and 500 <= status < 600)
                 or "rate_limit" in message
@@ -224,11 +228,15 @@ def categorize_headlines(
                 category = item.get("category")
                 if headline_id not in valid_ids or category not in CATEGORIES:
                     continue
+                is_clickbait = bool(item.get("is_clickbait", False))
                 by_id[headline_id] = {
                     "headline_id": headline_id,
                     "category": category,
-                    "is_clickbait": bool(item.get("is_clickbait", False)),
-                    "clickbait_reason": str(item.get("clickbait_reason", ""))[:200],
+                    "is_clickbait": is_clickbait,
+                    "clickbait_reason": (
+                        str(item.get("clickbait_reason", ""))[:200]
+                        if is_clickbait else ""
+                    ),
                     "needs_review": False,
                     "review_note": "",
                 }
@@ -254,15 +262,20 @@ def categorize_headlines(
 
 
 def create_daily_brief(data: pd.DataFrame, client: Groq) -> list[dict[str, Any]]:
-    rows = data[["headline_id", "headline", "snippet"]].to_dict(orient="records")
+    # Limit rows so very large CSVs don't exceed the model's request limits.
+    rows = (
+        data[["headline_id", "headline", "snippet"]]
+        .head(MAX_BRIEF_ROWS)
+        .to_dict(orient="records")
+    )
     prompt = BRIEF_PROMPT + "\nINPUT_ROWS:\n" + json.dumps(rows, ensure_ascii=False)
-    response = groq_json(client, prompt, BRIEF_SCHEMA, max_completion_tokens=1200)
+    response = groq_json(client, prompt, BRIEF_SCHEMA, max_completion_tokens=2048)
 
     sentences = response.get("sentences", [])
     if not isinstance(sentences, list):
         raise ValueError("The AI returned an invalid daily brief.")
 
-    allowed_ids = set(data["headline_id"].astype(str))
+    allowed_ids = {str(row["headline_id"]) for row in rows}
     output: list[dict[str, Any]] = []
     word_count = 0
 
@@ -334,12 +347,13 @@ def render_app() -> None:
     try:
         raw_data = pd.read_csv(uploaded_file)
         data = validate_and_clean_dataframe(raw_data)
-    except (ValueError, pd.errors.ParserError, UnicodeDecodeError) as exc:
+    except (ValueError, pd.errors.ParserError, pd.errors.EmptyDataError,
+            UnicodeDecodeError) as exc:
         st.error(f"CSV validation failed: {exc}")
         return
 
     st.subheader("CSV preview")
-    st.dataframe(data.head(20), use_container_width=True)
+    st.dataframe(data.head(20), width="stretch")
     st.caption(f"{len(data)} unique usable headline(s).")
 
     if st.button("Categorize headlines & create daily brief", type="primary"):
@@ -389,7 +403,6 @@ def render_app() -> None:
             else:
                 # Avoid displaying raw exception text because it may contain request details.
                 st.error(f"Analysis failed ({type(exc).__name__}). Check the app logs.")
-
         finally:
             progress.empty()
 
@@ -422,7 +435,7 @@ def render_app() -> None:
         "headline_id", "published_at", "source", "headline", "category",
         "is_clickbait", "clickbait_reason", "needs_review", "review_note",
     ]
-    st.dataframe(filtered[display_columns], use_container_width=True)
+    st.dataframe(filtered[display_columns], width="stretch")
 
     st.subheader("Daily brief (maximum 200 words)")
     if not brief:

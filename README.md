@@ -1,8 +1,8 @@
 # My AI Portfolio
 
-**Name:** 
+**Name:** Vijayakarthikmukilan 
 **Course:** T.I.M.E. Generative AI Module
-**Batch / Year:** 
+**Batch / Year:** TI05/2028
 
 ## About me
 I am Vijayakarthikmukilan, a B.E. Computer Science and Engineering (CSE) student at Sathyabama University, Chennai, and a passionate Python and AI developer. I enjoy building practical, hands-on AI applications—such as a local Streamlit Invoice Email Extractor powered by Groq APIs with automated log.md logging and an AI Headline Categorizer. I love turning ideas into working code, debugging real-world API workflows, and continuously exploring new technologies to grow as a developer.

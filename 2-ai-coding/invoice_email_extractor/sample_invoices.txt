@@ -1,0 +1,78 @@
+Subject: Invoice INV-2041 - Website design services
+
+Hello Priya,
+
+Thank you for choosing BrightPixel Studio. Please find your invoice for website design services.
+Invoice Number: INV-2041
+Billed To: Priya Raman
+Company: Northstar Retail Pvt Ltd
+Total Due: INR 18,500
+Payment Due Date: 28 December 2026
+
+Please complete the payment by the due date. Contact our billing team if you have questions.
+
+Regards,
+Accounts Team
+BrightPixel Studio
+---
+Subject: Monthly software subscription - INV-7782
+
+Dear Arun,
+
+Your monthly subscription invoice is ready.
+Invoice Number: INV-7782
+Customer Name: Arun Kumar
+Company Name: BluePeak Technologies
+Amount Payable: ₹2,499
+Due Date: 20 December 2026
+Description: Annual project management platform subscription, billed monthly.
+
+Thank you,
+Billing Department
+CloudDesk Solutions
+---
+Subject: Photography equipment invoice #CAM-510
+
+Hi Meera,
+
+This email confirms the purchase invoice for photography equipment.
+Invoice Number: CAM-510
+Customer: Meera S
+Business: FrameHouse Productions
+Invoice Total: INR 42,750
+Payment Deadline: 31 December 2026
+
+Regards,
+Finance Team
+LensCraft Supplies
+---
+Subject: Consulting services invoice - CS-1190
+
+Dear Daniel,
+
+Please find the invoice for the business consulting services completed this month.
+Invoice Number: CS-1190
+Name: Daniel Joseph
+Company: Vertex Consulting Group
+Billing Amount: USD 650
+Due Date: January 5, 2027
+
+Sincerely,
+Accounts Receivable
+AdvisoryWorks
+---
+Subject: Invoice 90031 - Cloud hosting charges
+
+Hello Nisha,
+
+Your cloud hosting invoice is available.
+Invoice Number: 90031
+Billed Customer: Nisha Devi
+Organization: GreenLeaf Analytics
+Total Payment Due: INR 7,200
+Due Date: 24 December 2026
+Description: Cloud hosting and data storage charges for December.
+
+Thank you,
+Billing Support
+ServerNest
